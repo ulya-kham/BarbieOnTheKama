@@ -1,0 +1,48 @@
+@model List<object>
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    string table = ViewBag.Table;
+    string[] keys = ViewBag.Keys;
+    int page = ViewBag.Number;
+    bool add = table is not ("Player" or "Cast" or "Catch");
+    ViewData["Title"] = "Управление";
+}
+<small>Администратор</small><h1>@CatalogController.Titles[table]</h1>
+<nav>@foreach (var entry in CatalogController.Titles) {
+    <a class="pill" asp-action="Index" asp-route-table="@entry.Key">@entry.Value</a>
+}</nav>
+<p>Для связей укажите коды из соответствующих разделов. Аккаунты создаются через регистрацию. Забросы и уловы создаются и меняются в игре. Удаление профиля удаляет и учётную запись после очистки зависимостей.</p>
+<datalist id="images">@foreach(string img in ViewBag.Images){<option value="@img"></option>}</datalist>
+@foreach (object? row in (add ? Model.Take(20).Prepend(null) : Model.Take(20))) {
+    <details class="sheet">
+    <summary>@(row == null ? "+ Добавить" : string.Join(" · ", ((PropertyInfo[])ViewBag.Fields).Take(3).Select(f=>f.GetValue(row))))</summary>
+    <form method="post" asp-action="Save">
+    <input type="hidden" name="table" value="@table"><input type="hidden" name="page" value="@(page)">
+    <div class="fields">
+    @foreach (PropertyInfo f in ViewBag.Fields) {
+        bool edit = CatalogController.Editable(table,f.Name) && (row==null || !keys.Contains(f.Name));
+        if(row==null && !edit){continue;}
+        string? value = row==null ? null : Convert.ToString(f.GetValue(row),CultureInfo.InvariantCulture);
+        <label>@CatalogController.Labels[f.Name]
+        @if(edit && (f.Name=="Kind" || f.Name=="IsActive")){
+            <select name="@f.Name">
+            @foreach(string v in (f.Name=="Kind"?new[]{"Rod","Float","Bait"}:new[]{"True","False"})){
+                <option selected="@(v==value)">@v</option>
+            }</select>
+        }else{
+            <input name="@f.Name" value="@value" readonly="@(!edit)" required="@edit" list="@(f.Name=="ImageKey"?"images":null)">
+        }
+        </label>
+    }
+    </div>
+    @if(table is not ("Cast" or "Catch")){
+        <button name="operation" value="@(row==null?"add":"edit")">Сохранить</button>
+    }
+    @if(row!=null){
+        <button class="light" name="operation" value="delete" formnovalidate onclick="return confirm('Удалить запись? Для профиля будет удалён и аккаунт. Для улова будут отменены награды.')">Удалить</button>
+    }
+    </form></details>
+}
+@if(page>1){<a asp-action="Index" asp-route-table="@table" asp-route-page="@(page-1)">← Назад</a>}
+@if(Model.Count>20){<a asp-action="Index" asp-route-table="@table" asp-route-page="@(page+1)">Дальше →</a>}
+

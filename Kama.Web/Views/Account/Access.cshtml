@@ -1,0 +1,15 @@
+@model bool
+@{ ViewData["Title"] = Model ? "Регистрация" : "Вход"; }
+<form class="sheet narrow" method="post" asp-action="Enter">
+    <small>Личный кабинет</small>
+    <h1>@ViewData["Title"]</h1>
+    <p role="alert">@ViewBag.Error</p>
+    <input type="hidden" name="create" value="@(Model ? "true" : "false")">
+    <label>Имя игрока<input name="name" required minlength="3" maxlength="24" autocomplete="username"></label>
+    <label>Пароль<input type="password" name="password" required maxlength="128" autocomplete="@(Model?"new-password":"current-password")"></label>
+    @if (Model) {
+        <p>Имя от 3 до 24 символов. Подойдут буквы, цифры, дефис и подчёркивание. Пароль от 10 символов с большой и маленькой латинской буквой и цифрой.</p>
+    }
+    <button>@(Model ? "Создать профиль" : "Войти")</button>
+    <a href="@(Model?"/Account/Login":"/Account/Register")">@(Model?"Уже есть профиль":"Регистрация")</a>
+</form>
