@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@ViewData["Title"] · Barbie on the Kama</title>
+<link rel="icon" href="/images/logo.webp">
+<link rel="stylesheet" href="/site.css" asp-append-version="true">
+<script>document.documentElement.classList.toggle("calm",localStorage.calm==="1")</script>
+</head>
+<body>
+<header><nav>
+<a class="brand" href="/"><img src="/images/logo.webp" alt="">Kama <i>Club</i></a>
+@if(User.Identity?.IsAuthenticated == true){
+    <a href="/Home/Rivers">Реки</a><a href="/Home/Shop">Магазин</a>
+    <a href="/Home/Shop?owned=true">Инвентарь</a>
+    <a href="/Home/Guide">Рыбы</a>
+    @if(User.IsInRole("Admin")){<a href="/Admin/Catalog">Управление</a>}
+    <a class="pill" href="/Home/Journal">♡ @User.Identity.Name</a>
+    <a href="/Home/Settings" title="Настройки и выход" aria-label="Настройки и выход">⚙</a>
+}else{
+    <a href="/Home/Guide">Рыбы</a>
+    <a href="/Account/Login">Войти</a>
+}
+<a href="/Home/RulesPage">Правила</a>
+</nav></header>
+<main>
+@if(TempData["Notice"] is string message){<p class="notice" role="status">@message</p>}
+@RenderBody()
+</main>
+<footer>Barbie on the Kama &nbsp; ✦ &nbsp; Web Edition 2.0</footer>
+</body></html>

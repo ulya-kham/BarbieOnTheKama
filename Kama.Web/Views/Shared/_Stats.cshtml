@@ -1,0 +1,8 @@
+@model Player
+<div class="stats">
+<a href="/Home/Journal">♡ @User.Identity?.Name</a>
+<span>Уровень @Rules.Level(Model.TotalXp)</span>
+<progress max="300" value="@((int)(Model.TotalXp%300))"></progress>
+<span>@((Model.TotalXp%300).ToString("0.##")) / 300 XP</span>
+<b>✦ @Model.Balance.ToString("0.00")</b>
+</div>

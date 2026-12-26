@@ -179,6 +179,10 @@ public sealed class CatalogController(GameDb db) : Controller
             or OverflowException or DbUpdateException
             or InvalidOperationException or ArgumentException)
         {
+            HttpContext.RequestServices
+                .GetRequiredService<ILogger<CatalogController>>()
+                .LogWarning("Отказ операции {Operation} для {Table}: {Type}",
+                    operation, table, ex.GetType().Name);
             TempData["Notice"] = "Операция отклонена. Проверьте " +
                 "значения, связи, дубликаты и активные забросы.";
         }
@@ -246,6 +250,12 @@ public sealed class CatalogController(GameDb db) : Controller
                 HttpContext.RequestServices
                     .GetRequiredService<IWebHostEnvironment>()
                     .WebRootPath, "images", key + ".webp"))))
+        {
+            throw new FormatException();
+        }
+        if (row is Species species && species.Id != 0
+            && await db.Set<Cast>().AnyAsync(c => c.FishId == species.Id
+                && (c.State == "Waiting" || c.State == "Reeling")))
         {
             throw new FormatException();
         }
@@ -333,7 +343,9 @@ public sealed class CatalogController(GameDb db) : Controller
             {
                 throw new FormatException();
             }
+            db.Remove(profile);
             db.Remove(account);
+            return;
         }
         db.Remove(entity);
     }

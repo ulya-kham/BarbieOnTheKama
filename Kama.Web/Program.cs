@@ -12,8 +12,12 @@ string connection = builder.Configuration.GetConnectionString("Game")
        "Username=kama_web;Passfile=" + Path.Combine(local,"pgpass.conf");
 builder.Services.AddDbContext<GameDb>(options =>
     options.UseNpgsql(connection));
-builder.Services.AddDataProtection()
+IDataProtectionBuilder protection = builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo(local + "/keys"));
+if (OperatingSystem.IsWindows())
+{
+    protection.ProtectKeysWithDpapi();
+}
 builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
 {
     options.User.AllowedUserNameCharacters = "";
@@ -21,6 +25,8 @@ builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
     options.Password.RequireNonAlphanumeric = false;
     options.Lockout.MaxFailedAccessAttempts = 5;
 }).AddEntityFrameworkStores<GameDb>();
+builder.Services.Configure<SecurityStampValidatorOptions>(
+    options => options.ValidationInterval = TimeSpan.FromMinutes(1));
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
@@ -30,6 +36,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddScoped<ProfileService>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<FishingService>();
 WebApplication app = builder.Build();
 if (args.Contains("--migrate") || args.Contains("--admin"))
 {
@@ -66,3 +74,4 @@ app.MapControllerRoute("admin",
     "{area:exists}/{controller=Catalog}/{action=Index}/{id?}");
 app.MapDefaultControllerRoute();
 app.Run();
+

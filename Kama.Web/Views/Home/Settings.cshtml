@@ -1,0 +1,14 @@
+@{ViewData["Title"]="Настройки";}
+<section class="sheet narrow"><h1>Настройки</h1>
+<form method="post" asp-controller="Account" asp-action="Rename">
+<label>Имя игрока<input name="name" value="@User.Identity?.Name" minlength="3" maxlength="24" required></label>
+<label>Текущий пароль<input type="password" name="password" autocomplete="current-password" required></label>
+<button>Сохранить имя</button></form>
+<label><input type="checkbox" id="calm"> Уменьшить движение</label>
+<p>Настройка сохраняется на этом устройстве.</p>
+<form method="post" asp-controller="Account" asp-action="Exit"><button>Выйти из аккаунта</button></form></section>
+<script>
+const calm=document.querySelector('#calm');
+calm.checked=localStorage.calm==='1';
+calm.onchange=()=>{localStorage.calm=calm.checked?'1':'0';document.documentElement.classList.toggle('calm',calm.checked)};
+</script>

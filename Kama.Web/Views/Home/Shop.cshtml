@@ -1,0 +1,35 @@
+@model List<Product>
+@{
+    Player p=ViewBag.Player;
+    bool owned=ViewBag.Owned;
+    ViewData["Title"]=owned?"Инвентарь":"Магазин";
+}
+<partial name="_Stats" model="p"/>
+<h1>@ViewData["Title"]</h1>
+@if(ViewBag.Help){
+    <form class="notice" method="post" asp-action="Help">
+        Наживка закончилась, а на новую не хватает монет.
+        <button>Получить одного червя бесплатно</button>
+    </form>
+}
+<a class="pill" href="@(owned?"/Home/Rivers":"/Home/Shop?owned=true")">@(owned?"Выбрать снасти у реки →":"Мои вещи →")</a>
+@foreach(string group in new[]{"Bait","Rod","Float"}){
+    <h2>@(group=="Rod"?"Удочки":group=="Bait"?"Наживки":"Поплавки")</h2>
+    <section class="grid shop">
+    @foreach(Product row in Model.Where(x=>x.Item.Kind==group && (!owned || x.Qty>0))){
+        Item item=row.Item;
+        bool unique=group!="Bait" && row.Qty>0;
+        <article class="card"><img class="product" loading="lazy" alt="" src="/images/@(item.ImageKey).webp">
+        <div><small>В сумке · @row.Qty шт.</small><h3>@item.Name</h3>
+        <p>@item.Description</p>
+        <span>@item.PackSize шт. · уровень @item.RequiredLevel</span>
+        @if(!owned){
+            <form method="post" asp-action="Buy"><input type="hidden" name="id" value="@item.Id">
+            <button disabled="@(unique || item.Price>p.Balance || item.RequiredLevel>Rules.Level(p.TotalXp))">@(unique?"Куплено":$"Купить · ✦ {item.Price:0.00}")</button>
+
+            </form>
+        }
+        </div></article>
+    }
+    </section>
+}

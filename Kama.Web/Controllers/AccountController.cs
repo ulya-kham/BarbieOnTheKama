@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Text.RegularExpressions;
 
@@ -53,6 +54,33 @@ public sealed class AccountController(
             }
         }
         return Redirect("/Home/Rivers");
+    }
+
+    /// <summary>Изменяет собственное имя после проверки пароля.</summary>
+    [HttpPost, Authorize]
+    public async Task<IActionResult> Rename(
+        string name, string password)
+    {
+        IdentityUser? user = await signIn.UserManager.GetUserAsync(User);
+        TempData["Notice"] = "Проверьте имя и текущий пароль.";
+        if (user != null && ModelState.IsValid
+            && Regex.IsMatch(name, @"\A[\p{L}\d_-]{3,24}\z")
+            && (await signIn.CheckPasswordSignInAsync(
+                user, password, true)).Succeeded)
+        {
+            IdentityResult result = await signIn.UserManager
+                .SetUserNameAsync(user, name);
+            if (result.Succeeded)
+            {
+                await signIn.RefreshSignInAsync(user);
+                TempData["Notice"] = "Имя обновлено.";
+            }
+            else
+            {
+                TempData["Notice"] = "Имя недоступно.";
+            }
+        }
+        return Redirect("/Home/Settings");
     }
 
     /// <summary>Завершает текущий сеанс.</summary>

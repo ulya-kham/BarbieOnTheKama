@@ -1,0 +1,25 @@
+@model MapPage
+@{ ViewData["Title"]="Карта рек"; }
+<partial name="_Stats" model="Model.Owner"/>
+<h1>Куда забросим?</h1>
+@if(Model.Current!=null){
+    <a class="button" href="/Home/Lake/@Model.Current.RiverId">Вернуться к забросу →</a>
+}
+<section class="grid">
+@foreach(River r in Model.Rivers){
+    bool open=Rules.Open(Model.Owner,r);
+    <article class="card">
+        <img class="photo" loading="lazy" src="/images/@(r.ImageKey).webp" alt="@r.Name">
+        <div><small>@(open?"Доступна":"Закрыта") · уровень @r.RequiredLevel</small>
+        <h2>@r.Name</h2>
+        <p>@r.Description</p>
+        <details><summary>Обитатели реки</summary>
+        @foreach(Residents m in Model.Residents.Where(x=>x.RiverId==r.Id)){
+            <a class="pill" href="/Home/Guide#fish-@m.Fish.Id">@m.Fish.Name</a>
+        }
+        </details>
+        @if(open && Model.Current==null){<a class="button" href="/Home/Lake/@r.Id">К воде →</a>}
+        </div>
+    </article>
+}
+</section>

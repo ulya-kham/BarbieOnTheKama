@@ -1,0 +1,52 @@
+@model LakePage
+@{
+    ViewData["Title"]=Model.River.Name;
+    Cast? cast=Model.Current;
+    bool ready=Model.Gear.Any(g=>g.Item.Kind=="Bait" && g.Qty>0);
+}
+<section class="lake">
+<div class="scene" id="scene" style="background-image:url('/images/@(Model.River.ImageKey).webp')">
+<div class="waterTitle"><small>На воде</small><h2>@Model.River.Name</h2></div>
+<svg id="line" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="1.3" opacity=".8"/></svg>
+<img id="rod" alt="" hidden="@(Model.Result!=null)">
+<div id="bob" hidden="@(Model.Result!=null)"><img alt="" id="float"></div>
+<div class="callout" id="status" role="status">Выбери точку на воде</div>
+</div>
+<form id="game" asp-action="Move" method="post" class="sheet"
+ data-id="@cast?.Id" data-state="@cast?.State" data-seq="@cast?.Sequence"
+ data-line="@Model.River.WaterLine.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+ data-wait="@((int)((cast?.BiteAt??DateTime.UtcNow)-DateTime.UtcNow).TotalMilliseconds)">
+<input type="hidden" name="river" value="@Model.River.Id">
+<input type="hidden" name="distance" value="80">
+@if(Model.Result is Catch result && Model.Fish is Species f){
+    @if(ViewBag.Record){<strong>★ Новый личный рекорд!</strong>}
+    <small>@(result.IsTrophy?"★ Трофей":"На крючке")</small>
+    <img class="product" src="/images/@(f.ImageKey).webp" alt="">
+    <h2>@f.Name · @cast!.WeightG г</h2>
+    <p>Получено +@result.BaseXp XP · наживка −1</p>
+    <button type="button" data-choice="Sell">Продать · ✦ @result.SaleValue</button>
+    <button type="button" class="light" data-choice="Release">Отпустить · +@result.BaseXp XP</button>
+}else{
+    <small>Твои снасти</small>
+    @foreach(string kind in new[]{"Rod","Float","Bait"}){
+        int? chosen=kind=="Rod"?cast?.RodId:kind=="Float"?cast?.FloatId:cast?.BaitId;
+        <label>@(kind=="Rod"?"Удочка":kind=="Float"?"Поплавок":"Наживка")
+        <select name="@(kind=="Rod"?"rod":kind=="Float"?"floatId":"bait")">
+        @foreach(Product g in Model.Gear.Where(g=>g.Item.Kind==kind && g.Qty>0)){
+            <option value="@g.Item.Id" data-key="@g.Item.ImageKey" selected="@(chosen==g.Item.Id)">@g.Item.Name @(kind=="Bait"?$"· {g.Qty} шт.":"")</option>
+        }
+        </select></label>
+    }
+    <label>Расстояние<progress id="distance" max="1" value=".8"></progress></label>
+    <label>Натяжение<progress id="tension" max="1" value="0"></progress></label>
+    @if(ready){
+        <button id="action" type="button">Забросить</button>
+        <button id="cancel" class="light" type="button" hidden>Снять снасть</button>
+    }else{
+        <a class="button" href="/Home/Shop">Нужна наживка →</a>
+    }
+}
+<a href="/Home/Rivers">← Карта рек</a>
+</form>
+</section>
+<script src="/game.js" asp-append-version="true"></script>

@@ -1,0 +1,10 @@
+@model List<RecordLine>
+@{ ViewData["Title"]="Общие рекорды"; }
+<a class="pill" href="/Home/Journal">← Мой журнал</a>
+<h1>Лучшие уловы клуба</h1>
+@if(Model.Count==0){<p>Пока нет уловов. Можно стать первым!</p>}
+@foreach(RecordLine row in Model.OrderByDescending(r=>r.Grams)){
+    <div class="stats"><strong>@row.Fish · @row.Grams г</strong>
+    <span>@row.River · @row.At.ToLocalTime().ToString("dd.MM.yyyy")</span>
+    <b>★ @row.Name</b></div>
+}

@@ -1,0 +1,23 @@
+@model LogPage
+@{ ViewData["Title"]="Мой профиль"; }
+<partial name="_Stats" model="Model.Owner"/>
+<section class="strip"><span><b>@ViewBag.Count</b> поймано</span>
+<span><b>@ViewBag.Trophies</b> трофеев</span><span><b>@ViewBag.Max г</b> максимум</span></section>
+<a class="pill" href="/Home/Records">Общие рекорды →</a><h1>Мои рекорды</h1>
+@if(Model.Best.Count==0){<p>Здесь появится самая крупная рыба каждого пойманного вида.</p><a class="button" href="/Home/Rivers">К рекам →</a>}
+<div class="grid">
+@foreach(Entry f in Model.Best){
+    <article class="card"><img loading="lazy" class="product" src="/images/@(f.Image).webp" alt="">
+    <div><small>@f.River · @(f.Trophy?"★ Трофей":"Рекорд")</small><h2>@f.Fish · @f.Grams г</h2></div></article>
+}
+</div>
+<h2>История уловов</h2>
+@foreach(Entry f in Model.Rows.Take(20)){
+    <div class="stats">
+    <span>@f.Time.ToLocalTime().ToString("dd.MM.yyyy HH:mm") · @f.River</span>
+    <b>@f.Fish · @f.Grams г</b>
+    <span>+@(f.Xp*(f.Decision=="Release"?2:1)) XP</span>
+    <span>@(f.Decision=="Sell"?$"Продажа · ✦ {f.Price}":f.Decision=="Release"?"На воле":"Ожидает решения")</span></div>
+}
+@if(Model.Number>1){<a href="?number=@(Model.Number-1)">← Назад</a>}
+@if(Model.Rows.Count>20){<a href="?number=@(Model.Number+1)">Дальше →</a>}

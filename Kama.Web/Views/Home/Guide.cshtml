@@ -1,0 +1,10 @@
+@model List<Species>
+@{ViewData["Title"]="Справочник";}
+<small>Атлас Прикамья</small><h1>Рыбы</h1>
+<section class="grid">
+@foreach(Species f in Model){
+    <article id="fish-@f.Id" class="card"><img class="product" loading="lazy" src="/images/@(f.ImageKey).webp" alt="@f.Name">
+    <div><small>@f.MinG – @f.MaxG г</small><h2>@f.Name</h2>
+    <p>@f.Description</p><b>★ Трофей от @f.TrophyG г</b></div></article>
+}
+</section>

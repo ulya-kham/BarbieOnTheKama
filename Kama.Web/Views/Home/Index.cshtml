@@ -1,0 +1,12 @@
+@{ ViewData["Title"]="Рыбалка в Прикамье"; }
+<section class="hero">
+<div>
+<small>✦ &nbsp; Рыбалка в Прикамье</small>
+<h1>Barbie<br><i>on the Kama</i></h1>
+<p>От первого заброса на Пае до трофейного тайменя на Вишере. Выбирай наживку, следи за поплавком и собирай свою коллекцию.</p>
+<a class="button" href="@(User.Identity?.IsAuthenticated==true?"/Home/Rivers":"/Account/Register")">На рыбалку &nbsp; →</a>
+<a href="/Home/RulesPage">Как играть</a>
+</div>
+<img src="/images/logo.webp" alt="Розовая удочка и золотая рыба">
+</section>
+<section class="strip"><span><b>8</b> рек Прикамья</span><span><b>14</b> видов рыб</span><span><b>15</b> предметов</span></section>
