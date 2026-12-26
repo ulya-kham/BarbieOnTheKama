@@ -19,6 +19,11 @@ BEGIN
         HAVING sum(r.population * b.affinity) > 0
     ) AS pairs) <> 40 THEN RAISE EXCEPTION 'Missing candidates'; END IF;
 
+    IF to_regclass('"AspNetUsers"') IS NOT NULL THEN
+        INSERT INTO "AspNetUsers" ("Id","EmailConfirmed","PhoneNumberConfirmed",
+            "TwoFactorEnabled","LockoutEnabled","AccessFailedCount")
+        VALUES (player,false,false,false,false,0);
+    END IF;
     INSERT INTO players(user_id) VALUES (player);
     INSERT INTO inventory SELECT player, id, initial_qty FROM items WHERE initial_qty > 0;
     IF (SELECT sum(quantity) FROM inventory WHERE player_id = player) <> 12
@@ -59,3 +64,4 @@ BEGIN
     END;
 END $$;
 ROLLBACK;
+

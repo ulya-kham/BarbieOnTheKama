@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Kama.Tests/Kama.Tests.csproj" />
+  <Project Path="Kama.Web/Kama.Web.csproj" />
+</Solution>
